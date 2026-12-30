@@ -5,6 +5,8 @@ import { DeadlineRow } from "@/components/Deadlines";
 import { Dhara } from "@/components/Dhara";
 import { Page } from "@/components/Page";
 import { Procedure, Ruler } from "@/components/Punish";
+import { ShareCard } from "@/components/ShareCard";
+import { Speak } from "@/components/Speak";
 import { Stamp } from "@/components/Stamp";
 import { TopicLink } from "@/components/TopicLink";
 import { getPublicContent } from "@/lib/content";
@@ -55,6 +57,10 @@ export default async function SectionPage({ params }: Props) {
             {section.deadlines.map((d) => <DeadlineRow key={d.label} deadline={d} />)}
           </section>
         )}
+        <div className="tools">
+          <Speak text={[`ধারা ${section.number}`, section.title, section.meaning, section.punishment && `শাস্তি: ${section.punishment}`].filter(Boolean).join("। ")} />
+          <ShareCard number={section.number} title={section.title} line={section.punishment ?? section.meaning} law={section.law} max={section.max} path={`/ain/${section.id}`} />
+        </div>
         <div className="source">
           <Stamp review={section.review} />
           <p className="small"><a href={section.sourceUrl} target="_blank" rel="noreferrer">উৎস</a>। {section.sourceNote}</p>
