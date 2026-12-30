@@ -28,10 +28,11 @@ export function maxText(max: Max): string {
 }
 
 const PART = "কোন অংশ, তার ওপর";
-const SETTLE = { yes: "নিজেরাই করা যায়", court: "আদালতের অনুমতি লাগে", private: "শুধু ব্যক্তির ক্ষতি হলে", part: PART, no: "করা যায় না" };
+const BASE = "মূল অপরাধ যেমন";
+const SETTLE = { yes: "নিজেরাই করা যায়", court: "আদালতের অনুমতি লাগে", private: "শুধু ব্যক্তির ক্ষতি হলে", part: PART, base: BASE, no: "করা যায় না" };
 
 export function procedureRows(p: Procedure | undefined): { name: string; value: string | null }[] {
-  const pick = (value: boolean | "part" | undefined, yes: string, no: string) => (value === undefined ? null : value === "part" ? PART : value ? yes : no);
+  const pick = (value: Procedure["bail"], yes: string, no: string) => (value === undefined ? null : value === "part" ? PART : value === "base" ? BASE : value ? yes : no);
   return [
     { name: "গ্রেপ্তার", value: pick(p?.arrest, "ওয়ারেন্ট ছাড়াই পারে", "ওয়ারেন্ট লাগে") },
     { name: "জামিন", value: pick(p?.bail, "পাওয়া অধিকার", "আদালতের হাতে") },

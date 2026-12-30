@@ -7,12 +7,12 @@ export type When = Record<string, string[]>;
 export type Max = number | "life" | "death";
 
 export type Procedure = {
-  /** ওয়ারেন্ট ছাড়া পুলিশ ধরতে পারে। part = একই ধারার কোন অংশ তার ওপর আলাদা */
-  arrest?: boolean | "part";
+  /** ওয়ারেন্ট ছাড়া পুলিশ ধরতে পারে। part = একই ধারার কোন অংশ তার ওপর আলাদা, base = মূল অপরাধ যেমন তেমন (সাহায্য, দলের দায়, চেষ্টা) */
+  arrest?: boolean | "part" | "base";
   /** জামিনযোগ্য */
-  bail?: boolean | "part";
+  bail?: boolean | "part" | "base";
   /** court = আদালতের অনুমতি নিয়ে, private = শুধু ব্যক্তির ক্ষতি হলে */
-  settle?: "yes" | "court" | "private" | "part" | "no";
+  settle?: "yes" | "court" | "private" | "part" | "base" | "no";
 };
 
 /** সময়সীমা। waits = শেষ তারিখ না, এই সময়ের পরে কিছু কার্যকর হয়। */
@@ -92,6 +92,48 @@ export type Fact = { id: string; claim: string; truth: boolean; answer: string; 
 
 /** পুলিশের সামনে এক নজরে পড়ার কার্ড */
 export type PoliceCard = { id: string; title: string; lines: string[]; topic: string; sections: string[] };
+
+/** হাতে আসা কাগজের ধরন। words লেখায় থাকলে চেনা যায় */
+export type PaperKind = {
+  id: string;
+  title: string;
+  words: string[];
+  what: string;
+  now: string[];
+  urgent?: boolean;
+  /** মামলার পথে কোথায়; দেওয়ানি বা মামলার আগের কাগজে থাকে না */
+  stage?: string;
+  letter?: string;
+  topic?: string;
+};
+
+/** মামলার কাগজের কঠিন কথা, সহজ করে */
+export type Term = { id: string; term: string; words: string[]; meaning: string };
+
+/** ফৌজদারি মামলার একটা ধাপ */
+export type Stage = {
+  id: string;
+  title: string;
+  /** আইনে বাঁধা সময় থাকলে, ছোট করে */
+  time?: string;
+  what: string;
+  accused: string[];
+  victim: string[];
+  sections: string[];
+};
+
+/** পুলিশের সামনে কথা বলার মহড়া */
+export type Drill = {
+  id: string;
+  title: string;
+  hint: string;
+  who: string;
+  scene: string;
+  topic: string;
+  /** good: 2 = ভালো, 1 = চলে, 0 = বিপদ বাড়ে */
+  turns: { say: string; options: { text: string; good: 0 | 1 | 2; why: string; section?: string }[] }[];
+  keep: string[];
+};
 
 export type ReviewStatus = "draft" | "approved" | "rejected";
 
