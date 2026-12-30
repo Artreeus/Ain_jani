@@ -1,0 +1,29 @@
+{
+  "name": "ain-jani",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node node_modules/next/dist/bin/next dev",
+    "build": "node node_modules/next/dist/bin/next build",
+    "start": "node node_modules/next/dist/bin/next start",
+    "db:start": "node scripts/db.mjs start",
+    "db:stop": "node scripts/db.mjs stop",
+    "db:seed": "node --env-file=.env.local --experimental-strip-types --no-warnings scripts/seed.ts",
+    "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
+    "test": "node --experimental-strip-types --no-warnings --test \"tests/*.test.ts\"",
+    "eval:ai": "node --env-file=.env.local --experimental-strip-types --no-warnings scripts/eval-ai.ts"
+  },
+  "dependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "next": "^16.5.3",
+    "next-auth": "^4.24.15",
+    "postgres": "^4.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "typescript": "5.9"
+  }
+}
