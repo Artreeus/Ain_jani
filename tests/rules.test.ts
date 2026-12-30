@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadCards, loadFacts, loadSections, loadTopics } from "../lib/files.ts";
+import { loadCards, loadDrills, loadFacts, loadPapers, loadSections, loadStages, loadTerms, loadTopics } from "../lib/files.ts";
+import { LETTERS } from "../lib/letter.ts";
 import { cleanAnswers, matches, matchRules, unanswered } from "../lib/rules.ts";
 import type { Answers, Topic, When } from "../lib/types.ts";
 
@@ -42,6 +43,23 @@ test("লেখার প্রতিটা উল্লেখ আসল ধা�
     assert.ok(topics.some((t) => t.id === card.topic), card.id);
     for (const id of card.sections) assert.ok(ids.has(id), id);
   }
+  const stages = loadStages();
+  for (const stage of stages) for (const id of stage.sections) assert.ok(ids.has(id), `${stage.id}: ${id}`);
+  for (const paper of loadPapers()) {
+    assert.ok(!paper.topic || topics.some((t) => t.id === paper.topic), paper.id);
+    assert.ok(!paper.stage || stages.some((s) => s.id === paper.stage), paper.id);
+    assert.ok(!paper.letter || LETTERS.some((l) => l.id === paper.letter), paper.id);
+  }
+  for (const drill of loadDrills()) {
+    assert.ok(topics.some((t) => t.id === drill.topic), drill.id);
+    for (const turn of drill.turns) {
+      assert.ok(turn.options.some((o) => o.good === 2), `${drill.id}: ${turn.say}`);
+      for (const o of turn.options) assert.ok(!o.section || ids.has(o.section), `${drill.id}: ${o.section}`);
+    }
+  }
+  // একই id দুই ধরনের লেখায় থাকলে ডাটাবেজে একটা আরেকটার ওপর বসে।
+  const every = [sections, topics, loadFacts(), loadCards(), loadPapers(), loadTerms(), stages, loadDrills()].flat().map((x) => x.id);
+  assert.equal(new Set(every).size, every.length);
 });
 
 test("প্রতিটা ধারার উৎস আছে, আর প্রতিটা ধারা কোথাও না কোথাও কাজে লাগে", () => {
@@ -49,14 +67,20 @@ test("প্রতিটা ধারার উৎস আছে, আর প্�
     ...topics.flatMap((t) => t.rules.map((r) => r.section)),
     ...loadFacts().map((f) => f.section),
     ...loadCards().flatMap((c) => c.sections),
+    ...loadStages().flatMap((s) => s.sections),
+    ...loadDrills().flatMap((d) => d.turns.flatMap((t) => t.options.map((o) => o.section))),
   ]);
   for (const s of sections) {
     assert.ok(/^https?:\/\//.test(s.sourceUrl) && s.sourceNote, s.id);
     assert.ok(s.kind === "offence" || !s.punishment, s.id);
   }
   const unused = sections.filter((s) => !used.has(s.id)).map((s) => s.id);
-  // এগুলো শুধু আইনের তালিকায় পড়ার জন্য।
-  assert.deepEqual(unused.sort(), ["crpc-155", "pc-143", "pc-193", "pc-417", "pc-426"]);
+  // এগুলো ঘটনা থেকে আসে না: মামলার কাগজে নম্বর থাকলে (lib/paper.ts) বা আইনের তালিকায় খুঁজলে দেখা যায়।
+  assert.deepEqual(unused.sort(), [
+    "arms-19", "arms-19A", "exp-3", "exp-4", "exp-5", "nsa-30", "pc-109", "pc-120B", "pc-143", "pc-144", "pc-148", "pc-149", "pc-188", "pc-201",
+    "pc-212", "pc-224", "pc-225", "pc-332", "pc-333", "pc-356", "pc-382", "pc-397", "pc-399", "pc-409", "pc-412", "pc-417", "pc-424",
+    "pc-426", "pc-440", "pc-454", "pc-457", "pc-461", "pc-467", "pc-477A", "pc-511", "spa-15", "spa-25B", "spa-25D",
+  ]);
 });
 
 /** একটা বিষয়ের সব প্রশ্নের সব সমাবেশ; একাধিক-উত্তরের প্রশ্নে একটা করে। */
