@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { PoliceCard, Reviewed, Section } from "@/lib/types";
+import { Speak } from "./Speak";
 import { Stamp } from "./Stamp";
 import { TopicLink } from "./TopicLink";
 
@@ -36,7 +37,10 @@ export function PoliceDeck({ cards }: { cards: Card[] }) {
             <span key={s.id}>{i > 0 && "; "}<Link prefetch={false} href={`/ain/${s.id}`}>{s.law}, {s.number}</Link></span>
           ))}
         </p>
-        {card.hasTopic && <TopicLink id={card.topic} className="secondary">কয়েকটা প্রশ্নে বিস্তারিত দেখুন</TopicLink>}
+        <div className="actions">
+          {card.hasTopic && <TopicLink id={card.topic} className="secondary">কয়েকটা প্রশ্নে বিস্তারিত দেখুন</TopicLink>}
+          <Speak text={[card.title, ...card.lines].join("। ")} />
+        </div>
         <div><Stamp review={card.review} /></div>
       </section>
     </div>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Page } from "@/components/Page";
 import { PoliceDeck } from "@/components/PoliceDeck";
 import { getPublicContent } from "@/lib/content";
@@ -20,14 +21,15 @@ const PHONES = [
 ];
 
 export default async function PolicePage() {
-  const { cards, topics, sections } = await getPublicContent();
+  const { cards, topics, sections, drills } = await getPublicContent();
   const shown = cards.map((c) => ({
     ...c,
     hasTopic: topics.some((t) => t.id === c.topic),
     laws: c.sections.flatMap((id) => sections.find((s) => s.id === id) ?? []).map(({ id, law, number }) => ({ id, law, number })),
   }));
   return (
-    <Page tone="police" title="পুলিশ সামনে?" lead="শান্ত থাকুন। এখন কী হচ্ছে সেটা বেছে নিন।">
+    <Page tone="police" title="পুলিশ সামনে?" lead="শান্ত থাকুন। এখন কী হচ্ছে সেটা বেছে নিন।"
+      aside={drills.length > 0 && <Link prefetch={false} href="/police/mohora" className="practice"><b>এখনো কিছু হয়নি?</b><span>কী বলবেন, আগে মহড়া দিয়ে রাখুন</span></Link>}>
       <div className="beside">
       {shown.length > 0 ? <PoliceDeck cards={shown} /> : <p>এই লেখাগুলো এখনো যাচাই শেষ হয়নি। জরুরি হলে লিগ্যাল এইড হেল্পলাইন ১৬৬৯৯।</p>}
       <section className="phone-list">
