@@ -8,8 +8,9 @@ const LINKS = [
   { href: "/", label: "শুরু" },
   { href: "/police", label: "পুলিশ" },
   { href: "/ain", label: "আইন" },
+  { href: "/kagoj", label: "কাগজ" },
   { href: "/gd", label: "চিঠি" },
-  { href: "/somoy", label: "সময়সীমা" },
+  { href: "/somoy", label: "সময়" },
   { href: "/jano", label: "যাচাই" },
 ];
 

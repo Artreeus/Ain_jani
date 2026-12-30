@@ -11,10 +11,16 @@ const anek = Anek_Bangla({ subsets: ["bengali", "latin"], variable: "--font-anek
 // বড় নম্বরের জন্য একই ফন্টের সরু, মোটা রূপ; শুধু সংখ্যাগুলো, ৫ কিলোবাইট।
 const digits = localFont({ src: "./fonts/digits.woff2", weight: "800", variable: "--font-digits", adjustFontFallback: false });
 
+// Vercel নিজে থেকেই আসল ঠিকানাটা দেয়। শেয়ারের ছবির লিংক এটা ধরে তৈরি হয়।
+const site = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(site),
   title: { default: "আইন জানি", template: "%s | আইন জানি" },
   description: "আপনার সাথে অন্যায় হলে বা মিথ্যা মামলা হলে কোন ধারা লাগতে পারে আর এখন কী করবেন, সহজ বাংলায়।",
   icons: "/icon.svg",
+  openGraph: { type: "website", siteName: "আইন জানি", locale: "bn_BD" },
+  twitter: { card: "summary_large_image" },
 };
 export const viewport: Viewport = { themeColor: "#ffe14d", viewportFit: "cover" };
 

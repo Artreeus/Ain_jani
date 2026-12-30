@@ -90,6 +90,14 @@ export function Start(props: Props) {
         </div>
       </div>
 
+      <nav className="shortcuts" aria-label="সরাসরি যান">
+        <div className="wrap">
+          <Link prefetch={false} href="/kagoj"><b>হাতে মামলার কাগজ?</b><span>ধারা বসান, মানে বুঝুন</span></Link>
+          <Link prefetch={false} href="/kagoj#poth"><b>মামলা এখন কোথায়?</b><span>৯ ধাপের পথ, এরপর কী</span></Link>
+          <Link prefetch={false} href="/police/mohora"><b>পুলিশের সামনে মহড়া</b><span>কী বলবেন, আগে বলে দেখুন</span></Link>
+        </div>
+      </nav>
+
       <div className="doors" role="group" aria-label="আপনার অবস্থা">
         {DOORS.map((d) => (
           <button key={d.id} type="button" className={`door tone-${d.id}`} aria-pressed={!active && door === d.id} onClick={() => { setDoor(d.id); setQuery(""); }}>

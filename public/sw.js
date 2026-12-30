@@ -1,7 +1,7 @@
 // ইন্টারনেট ছাড়াও মূল পাতাগুলো খোলার জন্য। শুধু নিচের পাতাগুলোই রাখা হয়;
 // কে কোন ধারার পাতা দেখেছে, কী লিখেছে, তার কিছুই রাখা হয় না।
-const CACHE = "ain-jani-3";
-const PAGES = ["/", "/police", "/ain", "/gd", "/somoy", "/jano"];
+const CACHE = "ain-jani-4";
+const PAGES = ["/", "/police", "/police/mohora", "/ain", "/kagoj", "/gd", "/somoy", "/jano", "/jano/saja"];
 
 async function keep(cache, page) {
   const response = await fetch(page, { cache: "no-store" });
