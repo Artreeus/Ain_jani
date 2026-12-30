@@ -6,6 +6,10 @@ export const KINDS: { id: Kind; label: string }[] = [
   { id: "topic", label: "ঘটনা" },
   { id: "card", label: "পুলিশ কার্ড" },
   { id: "fact", label: "সত্যি না ভুল" },
+  { id: "paper", label: "কাগজের ধরন" },
+  { id: "term", label: "কঠিন কথা" },
+  { id: "stage", label: "মামলার ধাপ" },
+  { id: "drill", label: "মহড়া" },
 ];
 export const STATUSES: { id: ReviewStatus; label: string }[] = [
   { id: "draft", label: "বাকি" },

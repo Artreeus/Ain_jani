@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import postgres from "postgres";
 import { hashPassword } from "../lib/password.ts";
-import { loadCards, loadFacts, loadSections, loadTopics } from "../lib/files.ts";
+import { loadCards, loadDrills, loadFacts, loadPapers, loadSections, loadStages, loadTerms, loadTopics } from "../lib/files.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
@@ -36,6 +36,10 @@ const items = [
   ...loadTopics().map((data, position) => ({ kind: "topic", data, position })),
   ...loadFacts().map((data, position) => ({ kind: "fact", data, position })),
   ...loadCards().map((data, position) => ({ kind: "card", data, position })),
+  ...loadPapers().map((data, position) => ({ kind: "paper", data, position })),
+  ...loadTerms().map((data, position) => ({ kind: "term", data, position })),
+  ...loadStages().map((data, position) => ({ kind: "stage", data, position })),
+  ...loadDrills().map((data, position) => ({ kind: "drill", data, position })),
 ];
 if (new Set(items.map((i) => i.data.id)).size !== items.length) throw new Error("দুইটা লেখার id এক হয়ে গেছে");
 

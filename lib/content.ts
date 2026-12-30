@@ -1,14 +1,14 @@
 import "server-only";
 import { cache } from "react";
 import { sql } from "./db";
-import type { Fact, PoliceCard, Reviewed, ReviewStatus, Section, Topic } from "./types";
+import type { Drill, Fact, PaperKind, PoliceCard, Reviewed, ReviewStatus, Section, Stage, Term, Topic } from "./types";
 
-export type Kind = "section" | "topic" | "fact" | "card";
+export type Kind = "section" | "topic" | "fact" | "card" | "paper" | "term" | "stage" | "drill";
 
 export type Item = {
   id: string;
   kind: Kind;
-  data: Section | Topic | Fact | PoliceCard;
+  data: Section | Topic | Fact | PoliceCard | PaperKind | Term | Stage | Drill;
   contentHash: string;
   status: ReviewStatus;
   reviewerName: string | null;
@@ -52,5 +52,9 @@ export const getPublicContent = cache(async () => {
     topics: pick<Topic>("topic"),
     facts: pick<Fact>("fact"),
     cards: pick<PoliceCard>("card"),
+    papers: pick<PaperKind>("paper"),
+    terms: pick<Term>("term"),
+    stages: pick<Stage>("stage"),
+    drills: pick<Drill>("drill"),
   };
 });

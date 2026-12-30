@@ -10,7 +10,7 @@ create table if not exists reviewers (
 
 create table if not exists content_items (
   id text primary key,
-  kind text not null check (kind in ('section', 'topic', 'fact', 'card')),
+  kind text not null,
   position int not null,
   data jsonb not null,
   content_hash text not null,
@@ -21,9 +21,9 @@ create table if not exists content_items (
   updated_at timestamptz not null default now()
 );
 
--- আগের ভার্সনের ডাটাবেজে শুধু দুই ধরনের লেখা রাখা যেত।
+-- নতুন ধরনের লেখা যোগ হলে পুরোনো ডাটাবেজেও এই তালিকাটাই বসে।
 alter table content_items drop constraint if exists content_items_kind_check;
-alter table content_items add constraint content_items_kind_check check (kind in ('section', 'topic', 'fact', 'card'));
+alter table content_items add constraint content_items_kind_check check (kind in ('section', 'topic', 'fact', 'card', 'paper', 'term', 'stage', 'drill'));
 
 -- কে কখন কোন ভার্সন অনুমোদন বা বাতিল করেছেন তার স্থায়ী তালিকা।
 create table if not exists review_events (

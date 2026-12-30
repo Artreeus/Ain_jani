@@ -8,7 +8,7 @@ import { currentReviewer } from "@/lib/auth";
 import { getItems, type Kind } from "@/lib/content";
 import { sql } from "@/lib/db";
 import { maxText } from "@/lib/punish";
-import type { Fact, PoliceCard, ReviewStatus, Section, Topic } from "@/lib/types";
+import type { Drill, Fact, PaperKind, PoliceCard, ReviewStatus, Section, Stage, Term, Topic } from "@/lib/types";
 import { saveReview } from "./actions";
 import { KINDS, readFilter, STATUSES } from "./filter";
 
@@ -65,6 +65,10 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
             {item.kind === "topic" && <TopicBody data={item.data as Topic} />}
             {item.kind === "fact" && <FactBody data={item.data as Fact} />}
             {item.kind === "card" && <CardBody data={item.data as PoliceCard} />}
+            {item.kind === "paper" && <PaperBody data={item.data as PaperKind} />}
+            {item.kind === "term" && <><h2>{(item.data as Term).term}</h2><p>{(item.data as Term).meaning}</p></>}
+            {item.kind === "stage" && <StageBody data={item.data as Stage} />}
+            {item.kind === "drill" && <DrillBody data={item.data as Drill} />}
             {item.status === "rejected"
               ? <p className="need">বাতিল করা হয়েছে, সাইটে দেখাচ্ছে না।</p>
               : <Stamp review={{ status: item.status, reviewerName: item.reviewerName, reviewedAt: item.reviewedAt }} />}
@@ -137,6 +141,47 @@ function CardBody({ data }: { data: PoliceCard }) {
       <h2>কার্ড: {data.title}</h2>
       <ol>{data.lines.map((line) => <li key={line}>{line}</li>)}</ol>
       <p className="small">ধারা: {data.sections.join(", ")}</p>
+    </>
+  );
+}
+
+function PaperBody({ data }: { data: PaperKind }) {
+  return (
+    <>
+      <h2>কাগজ: {data.title}</h2>
+      <p>{data.what}</p>
+      <ol>{data.now.map((line) => <li key={line}>{line}</li>)}</ol>
+      <p className="small">যে কথায় চেনা যায়: {data.words.map((w) => w.trim()).join(", ")}</p>
+    </>
+  );
+}
+
+function StageBody({ data }: { data: Stage }) {
+  return (
+    <>
+      <h2>ধাপ: {data.title}{data.time && ` (${data.time})`}</h2>
+      <p>{data.what}</p>
+      <h3>যার নামে মামলা</h3>
+      <ul>{data.accused.map((line) => <li key={line}>{line}</li>)}</ul>
+      <h3>যিনি মামলা করেছেন</h3>
+      <ul>{data.victim.map((line) => <li key={line}>{line}</li>)}</ul>
+      <p className="small">ধারা: {data.sections.join(", ")}</p>
+    </>
+  );
+}
+
+const GOOD = ["বিপদ বাড়ে", "চলে", "ভালো"];
+function DrillBody({ data }: { data: Drill }) {
+  return (
+    <>
+      <h2>মহড়া: {data.title}</h2>
+      <p>{data.scene}</p>
+      {data.turns.map((t) => (
+        <div key={t.say}>
+          <h3>{data.who}: {t.say}</h3>
+          <ul>{t.options.map((o) => <li key={o.text}><strong>{o.text}</strong> ({GOOD[o.good]}) {o.why} {o.section && <span className="small">{o.section}</span>}</li>)}</ul>
+        </div>
+      ))}
     </>
   );
 }
