@@ -1,0 +1,217 @@
+"use client";
+
+import Link from "next/link";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
+import { bnDate, daysBetween, todayInDhaka } from "@/lib/deadline";
+import { memory, WIPE } from "@/lib/memory";
+import { readPaper, weigh, type Cited } from "@/lib/paper";
+import { maxText } from "@/lib/punish";
+import type { LawCard, PaperKind, Reviewed, Stage, Term } from "@/lib/types";
+import { CasePath } from "./CasePath";
+import { Dhara, SectionNumber } from "./Dhara";
+import { Khata } from "./Khata";
+import { Page } from "./Page";
+import { Procedure, Ruler } from "./Punish";
+import { Speak } from "./Speak";
+import { allDraft, Stamp } from "./Stamp";
+import { TopicLink } from "./TopicLink";
+
+type Props = { sections: LawCard[]; kinds: Reviewed<PaperKind>[]; terms: Reviewed<Term>[]; stages: Reviewed<Stage>[] };
+
+const EXAMPLES = [
+  "ধারা- ১৪৩/৩২৩/৩২৫/৩০৭/৫০৬(২)/৩৪ পেনাল কোড",
+  "সমন। সি.আর মামলা নং ২১২/২০২৭, ধারা ৪০৬/৪২০ দঃ বিঃ। ধার্য তারিখে আমলী আদালতে হাজির হইবেন।",
+  "৯(১) নারী ও শিশু নির্যাতন দমন আইন তৎসহ ৩২৩ দণ্ডবিধি",
+];
+const bn = (n: number) => n.toLocaleString("bn-BD");
+const list = (labels: string[]) => labels.join(", ");
+
+// কাগজের লেখা ফোনের ভেতরেই পড়া হয়। ছবি বা লেখা কোথাও যায় না।
+export function PaperReader({ sections, kinds, terms, stages }: Props) {
+  const [text, setText] = useState(() => memory.paper ?? "");
+  const [today, setToday] = useState("");
+  const later = useDeferredValue(text);
+  const read = useMemo(() => readPaper(later, sections, kinds, terms), [later, sections, kinds, terms]);
+
+  useEffect(() => setToday(todayInDhaka()), []);
+  useEffect(() => { memory.paper = text || null; }, [text]);
+  useEffect(() => {
+    const wipe = () => flushSync(() => setText(""));
+    window.addEventListener(WIPE, wipe);
+    return () => window.removeEventListener(WIPE, wipe);
+  }, []);
+
+  const { cited, kind } = read;
+  const active = text.trim().length > 0;
+  const something = cited.length > 0 || kind !== null || read.terms.length > 0;
+  const coming = today ? read.dates.filter((d) => d >= today) : [];
+
+  return (
+    <Page
+      className="papers"
+      tone="accused"
+      title="কাগজ এসেছে?"
+      lead="এজাহার, সমন, চার্জশিট বা নোটিশ থেকে যতটুকু পারেন লিখুন। শুধু ধারার নম্বরগুলো লিখলেও চলবে।"
+      top={
+        <div className="seek">
+          <Khata
+            id="paper" label="কাগজে যা লেখা আছে" value={text} onChange={setText} words={[]} maxLength={6000}
+            parts={later === text && read.parts.map((p) => p.text).join("") === text ? read.parts : undefined}
+            placeholder="ধারা: ১৪৩/৩২৩/৫০৬/৩৪ পেনাল কোড" describedBy="paper-privacy" examples={EXAMPLES}
+          />
+          <div className="send">
+            {text && <button type="button" className="secondary" onClick={() => { setText(""); document.getElementById("paper")?.focus(); }}>মুছে নতুন কাগজ</button>}
+            <p id="paper-privacy" className="small">লেখাটা আপনার ফোনেই পড়া হয়, কোথাও যায় না।</p>
+          </div>
+        </div>
+      }
+      aside={cited.length > 0
+        ? <Weight cited={cited} />
+        : kind
+          ? <aside className="dial" key={kind.id}><p className="dial-label">আপনার হাতে</p><p className="paper-name"><mark>{kind.title}</mark></p><p className="lead">{kind.what}</p></aside>
+          : <Strip sections={sections} />}
+    >
+      {active && !something && (
+        <section>
+          <h2>ধারা বা চেনা কথা পাইনি</h2>
+          <p>কাগজের ওপরের দিকে "ধারা" লেখা লাইনটা খুঁজে সেটা লিখুন। কাগজ না, ঘটনা বোঝাতে চাইলে <Link prefetch={false} href="/ain">আইনের পাতায়</Link> লিখুন।</p>
+        </section>
+      )}
+      {kind && (
+        <section className="paper-kind" key={kind.id}>
+          <h2>এখন কী করবেন</h2>
+          {cited.length > 0 && <p><b>এটা {kind.title}।</b> {kind.what}</p>}
+          {kind.urgent && <p className="alarm">দেরি করলে ক্ষতি হয় এমন কাগজ। আজই উকিল বা ১৬৬৯৯।</p>}
+          <ol className="numbered">{kind.now.map((line) => <li key={line}>{line}</li>)}</ol>
+          <div className="actions">
+            {kind.topic && <TopicLink id={kind.topic} className="primary">কয়েকটা প্রশ্নে বিস্তারিত দেখুন</TopicLink>}
+            <Speak text={[kind.title, kind.what, ...kind.now].join("। ")} />
+          </div>
+        </section>
+      )}
+      {coming.length > 0 && (
+        <section className="paper-dates">
+          <h2>সামনের তারিখ</h2>
+          <ul className="rows">{coming.map((d) => {
+            const left = daysBetween(today, d);
+            return <li key={d}><p><b>{bnDate(d)}</b> {left === 0 ? "আজই" : `আর ${bn(left)} দিন`}</p></li>;
+          })}</ul>
+          <p className="small">তারিখটা কীসের, কাগজে মিলিয়ে নিন আর ফোনে মনে করিয়ে দেওয়ার ব্যবস্থা রাখুন।</p>
+        </section>
+      )}
+      {cited.length > 0 && <Sections cited={cited} assumed={read.assumed} oldCyber={read.oldCyber} />}
+      {read.terms.length > 0 && (
+        <section>
+          <h2>কঠিন কথাগুলোর মানে</h2>
+          <dl className="terms">{read.terms.map((t) => <div key={t.id}><dt><mark>{t.term}</mark></dt><dd>{t.meaning}</dd></div>)}</dl>
+        </section>
+      )}
+      {something && allDraft([...kinds, ...terms]) && kinds[0] && <Stamp review={kinds[0].review} />}
+      <CasePath stages={stages} sections={sections} at={kind?.stage} />
+    </Page>
+  );
+}
+
+/** সব ধারা একসাথে ধরলে কী দাঁড়ায় */
+function Weight({ cited }: { cited: Cited<LawCard>[] }) {
+  const { heaviest, court, allowed, unknown } = weigh(cited);
+  return (
+    <aside className="dial weight" aria-live="polite">
+      <p className="dial-label">{bn(cited.length)}টা ধারার মধ্যে সবচেয়ে বড় সাজা যেটায়</p>
+      {heaviest ? (
+        <>
+          <div className="dial-number"><Dhara value={heaviest.number} /></div>
+          <div className="dial-text" key={heaviest.id}>
+            <p><strong>{heaviest.title}</strong></p>
+            <p>{heaviest.law}। সর্বোচ্চ {maxText(heaviest.max!)}।</p>
+          </div>
+          <Ruler max={heaviest.max!} />
+        </>
+      ) : <p className="lead">এই নম্বরগুলোর সাজার অঙ্ক এখানে নেই।</p>}
+      <p className="bail">
+        {court.length > 0
+          ? <><b>জামিন আদালতের হাতে:</b> {list(court)}। চাইতে পারেন, তবে আদালত ঠিক করবেন।{allowed.length > 0 && <> বাকি {list(allowed)} জামিনযোগ্য।</>}</>
+          : allowed.length > 0
+            ? <><b>{unknown.length === 0 ? "সব কটা জামিনযোগ্য।" : `জামিনযোগ্য: ${list(allowed)}।`}</b> জামিনদার দিলে জামিন পাওয়া আপনার অধিকার।</>
+            : null}
+        {unknown.length > 0 && <> {list(unknown)} নিয়ে জামিনের তথ্য এখানে নেই, উকিলকে জিজ্ঞেস করুন।</>}
+      </p>
+    </aside>
+  );
+}
+
+function Sections({ cited, assumed, oldCyber }: { cited: Cited<LawCard>[]; assumed: boolean; oldCyber: boolean }) {
+  const [status, setStatus] = useState("");
+  async function copy() {
+    const lines = cited.map((c) => {
+      const s = c.sections[0];
+      return c.status === "found" && s ? `${c.label} (${c.law}): ${c.sections.map((x) => x.title).join(" / ")}। ${c.sections.map((x) => x.punishment).filter(Boolean).join(" / ")}` : `${c.label} (${c.law}): সাইটে নেই`;
+    });
+    try {
+      await navigator.clipboard.writeText([...lines, "", "আইন জানি সাইট থেকে। এটা আইনি তথ্য, উকিলের পরামর্শের বিকল্প না।"].join("\n"));
+      setStatus("কপি হয়েছে।");
+    } catch {
+      setStatus("কপি করা যায়নি।");
+    }
+  }
+  return (
+    <section className="cited">
+      <h2>কোন ধারায় কী আছে</h2>
+      {assumed && <p>কাগজে আইনের নাম পাইনি, তাই <b>দণ্ডবিধি</b> ধরেছি। অন্য আইনের নাম থাকলে সেটাও লিখুন, নইলে মানে ভুল হবে।</p>}
+      {oldCyber && <p className="note">পুরোনো ডিজিটাল বা সাইবার নিরাপত্তা আইন আর নেই, এখন সাইবার সুরক্ষা আইন, ২০২৬। পুরোনো আইনের কিছু ধারার মামলা নতুন আইনে বাতিল হয়েছে, উকিলকে এটা আগে জিজ্ঞেস করুন।</p>}
+      <ol>
+        {cited.map((c) => (
+          <li key={c.law + c.label} className={c.status === "found" ? "cite" : "cite off"}>
+            <div className="cite-number"><SectionNumber number={c.label} /><small>{c.law}</small></div>
+            <div className="cite-body">
+              {c.status === "missing" && <p>এই ধারাটা এখনো আমাদের তালিকায় নেই। উকিলকে নম্বরটা দেখান।</p>}
+              {c.status === "part" && <p>{c.label} আলাদা করে লেখা নেই। একই ধারার অন্য অংশ: {c.sections.map((s, i) => <span key={s.id}>{i > 0 && ", "}<Link prefetch={false} href={`/ain/${s.id}`}>{s.number} {s.title}</Link></span>)}। সাজা আলাদা হতে পারে।</p>}
+              {c.status === "found" && c.sections.map((s, i) => (
+                <div key={s.id} className="cite-part">
+                  {i > 0 && <p className="small">বা</p>}
+                  <h3><Link prefetch={false} href={`/ain/${s.id}`}>{s.title}</Link></h3>
+                  <p>{s.meaning}</p>
+                  {s.punishment && <p className="punishment">{s.punishment}</p>}
+                  {s.kind === "offence" && s.procedure && <Procedure section={s} />}
+                </div>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div className="actions"><button type="button" className="secondary" onClick={copy}>সহজ ভাষায় কপি করুন</button></div>
+      <p className="message" role="status">{status}</p>
+      <p className="small">কাগজে ধারা থাকা মানে দোষ প্রমাণ না। তদন্তে বা অভিযোগ গঠনের দিন ধারা বাদ যেতে বা যোগ হতে পারে।</p>
+    </section>
+  );
+}
+
+const SHOW = ["১৪৩", "৩২৩", "৩২৫", "৩০৭", "৫০৬", "৩৪"];
+/** কিছু লেখার আগে: এজাহারের একটা সত্যিকারের মতো লাইন, এক এক করে মানে খোলে। */
+function Strip({ sections }: { sections: LawCard[] }) {
+  const items = SHOW.flatMap((n) => sections.find((s) => s.law.startsWith("দণ্ডবিধি") && s.number === n) ?? []);
+  const [at, setAt] = useState(0);
+  const [held, setHeld] = useState(false);
+  useEffect(() => {
+    if (held || items.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setInterval(() => setAt((i) => (i + 1) % items.length), 2600);
+    return () => clearInterval(timer);
+  }, [held, items.length]);
+  const law = items[at];
+  if (!law) return null;
+  return (
+    <aside className="dial strip">
+      <p className="dial-label">এজাহারে লেখা থাকে এভাবে</p>
+      <p className="strip-line" role="group" aria-label="নমুনা ধারা">
+        {items.map((s, i) => (
+          <span key={s.id}>{i > 0 && <i aria-hidden="true">/</i>}<button type="button" aria-pressed={i === at} onClick={() => { setAt(i); setHeld(true); }}>{s.number}</button></span>
+        ))}
+      </p>
+      <div className="dial-text" key={law.id}>
+        <p><strong>{law.title}</strong></p>
+        <p>{law.punishment}</p>
+      </div>
+    </aside>
+  );
+}

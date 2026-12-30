@@ -22,8 +22,10 @@ type Memory = {
   letter: { kind: LetterKind; story?: string } | null;
   /** আইনের পাতায় লেখা ঘটনা, ধারার পাতা দেখে ফিরে এলে যেন থাকে */
   law: StoryState | null;
+  /** কাগজের পাতায় লেখা মামলার কাগজ */
+  paper: string | null;
 };
-const EMPTY: Memory = { guide: null, open: null, letter: null, law: null };
+const EMPTY: Memory = { guide: null, open: null, letter: null, law: null, paper: null };
 export const memory: Memory = { ...EMPTY };
 export const clearMemory = () => { Object.assign(memory, EMPTY); };
 

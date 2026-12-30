@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { markWords } from "@/lib/mark";
+import { markWords, type Part } from "@/lib/mark";
 
 type Props = {
   id: string;
@@ -9,13 +9,16 @@ type Props = {
   value: string;
   onChange: (value: string) => void;
   words: string[];
+  /** কোথায় দাগ পড়বে আগে থেকে জানা থাকলে; তখন words লাগে না */
+  parts?: Part[];
+  maxLength?: number;
   placeholder: string;
   describedBy?: string;
   examples?: string[];
 };
 
 /** খাতার পাতার মতো লেখার ঘর। যে শব্দ থেকে কিছু ধরা গেছে সেটায় হাইলাইটার পড়ে। */
-export function Khata({ id, label, value, onChange, words, placeholder, describedBy, examples }: Props) {
+export function Khata({ id, label, value, onChange, words, parts, maxLength = 1500, placeholder, describedBy, examples }: Props) {
   const typing = useRef<ReturnType<typeof setInterval>>(undefined);
   useEffect(() => () => clearInterval(typing.current), []);
 
@@ -37,14 +40,14 @@ export function Khata({ id, label, value, onChange, words, placeholder, describe
       <label htmlFor={id} className="sr">{label}</label>
       <div className="khata">
         <div className="khata-marks" aria-hidden="true">
-          {words.length
-            ? markWords(value, words).map((p, i) => (p.hit ? <mark key={`${p.text}-${i}`}>{p.text}</mark> : <span key={i}>{p.text}</span>))
+          {parts?.length || words.length
+            ? (parts ?? markWords(value, words)).map((p, i) => (p.hit ? <mark key={`${p.text}-${i}`}>{p.text}</mark> : <span key={i}>{p.text}</span>))
             : value}
           {"\u200b"}
         </div>
         <textarea
           id={id}
-          maxLength={1500}
+          maxLength={maxLength}
           value={value}
           onChange={(e) => {
             clearInterval(typing.current);
